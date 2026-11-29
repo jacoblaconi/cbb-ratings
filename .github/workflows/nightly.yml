@@ -2,12 +2,19 @@ name: Build and deploy site
 
 on:
   schedule:
-    - cron: "0 11 * * *"   # 6 AM Eastern (standard time), after hoopR's 07:00 UTC data update
+    # Morning builds, after hoopR's 07:00 UTC data update. GitHub delays (and
+    # sometimes drops) scheduled runs, worst at the top of the hour, and the
+    # single 11:00 UTC run was landing 7-9 hours late. So: off-the-hour
+    # minutes, and four tries between 3 and 6 AM Eastern (standard time).
+    # Whichever starts first builds the site; later ones just refresh it.
+    - cron: "23 8 * * *"
+    - cron: "41 9 * * *"
+    - cron: "23 10 * * *"
+    - cron: "41 11 * * *"
     # Extra midday/afternoon builds: tournament matchups (semis, 3rd-place and
-    # title games) are only set once earlier results are in, and GitHub often
-    # starts scheduled runs hours late, so one morning build can miss them.
-    - cron: "0 15 * * *"
-    - cron: "0 19 * * *"
+    # title games) are only set once earlier results are in.
+    - cron: "23 15 * * *"
+    - cron: "23 19 * * *"
   push:
     branches: [main]
   workflow_dispatch:
